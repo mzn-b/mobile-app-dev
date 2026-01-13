@@ -29,7 +29,19 @@ struct RecipeDetail: Identifiable, Hashable {
     let ingredients: [IngredientLine]
 }
 
+
+struct RecipeSummary: Identifiable, Hashable {
+    let id: String
+    let name: String
+    let thumbnailURL: URL?
+}
+
 // MARK: - TheMealDB service
+
+protocol RecipeService {
+    func fetchRecipes() async throws -> [RecipeSummary]
+    func fetchRecipeDetail(mealID: String) async throws -> RecipeDetail
+}
 
 final class TheMealDBService: RecipeService {
     private let baseURL = URL(string: "https://www.themealdb.com/api/json/v1/1/")!
