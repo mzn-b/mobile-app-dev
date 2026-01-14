@@ -57,18 +57,9 @@ struct RecipeDetailView: View {
                 } else if let detail {
                     ScrollView {
                         VStack(alignment: .leading, spacing: 16) {
-                            // Collapsing header spacer (the actual image is drawn as an overlay below)
-                            Color.clear
-                                .frame(height: currentHeaderHeight)
-                                .overlay(alignment: .top) {
-                                    GeometryReader { geo in
-                                        Color.clear
-                                            .preference(
-                                                key: ScrollOffsetKey.self,
-                                                value: geo.frame(in: .named("scroll")).minY
-                                            )
-                                    }
-                                }
+                            headerImage(detail.thumbnailURL)
+                                .frame(height: 260) // or headerMaxHeight if you keep that property
+                                .clipped()
 
                             Text(detail.name)
                                 .font(.title.bold())
@@ -103,12 +94,6 @@ struct RecipeDetailView: View {
                     .onPreferenceChange(ScrollOffsetKey.self) { v in
                         scrollOffset = v
                     }
-                    .overlay(alignment: .top) {
-                        headerImage(detail.thumbnailURL)
-                            .frame(height: currentHeaderHeight)
-                            .opacity(currentHeaderHeight <= 2 ? 0 : 1)
-                            .clipped()
-                    }
                     .safeAreaInset(edge: .bottom) {
                         ttsBar(detail: detail)
                     }
@@ -139,7 +124,6 @@ struct RecipeDetailView: View {
                 .accessibilityLabel(favorites.isFavorite(detail.id) ? "Remove from favorites" : "Add to favorites")
             }
         }
-        .navigationTitle(" ")
         .navigationBarTitleDisplayMode(.inline)
         .task {
             await load()
