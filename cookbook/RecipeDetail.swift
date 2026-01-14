@@ -10,13 +10,6 @@ import SwiftUI
 import Combine
 import AVFoundation
 
-private struct ScrollOffsetKey: PreferenceKey {
-    static var defaultValue: CGFloat = 0
-    static func reduce(value: inout CGFloat, nextValue: () -> CGFloat) {
-        value = nextValue()
-    }
-}
-
 struct RecipeDetailView: View {
     let mealID: String
     let service: RecipeService
@@ -26,11 +19,6 @@ struct RecipeDetailView: View {
     @State private var isLoading = true
     @State private var loadError: String?
     @State private var detail: RecipeDetail?
-
-    // Collapsing header
-    @State private var scrollOffset: CGFloat = 0
-    private let headerMaxHeight: CGFloat = 260
-    private let headerMinHeight: CGFloat = 0
 
     // TTS
     @StateObject private var tts = TTSController()
@@ -91,9 +79,6 @@ struct RecipeDetailView: View {
                         }
                     }
                     .coordinateSpace(name: "scroll")
-                    .onPreferenceChange(ScrollOffsetKey.self) { v in
-                        scrollOffset = v
-                    }
                     .safeAreaInset(edge: .bottom) {
                         ttsBar(detail: detail)
                     }
@@ -133,15 +118,7 @@ struct RecipeDetailView: View {
         }
     }
 
-    // MARK: - Header behavior
-
-    private var currentHeaderHeight: CGFloat {
-        // When scrolling up, minY becomes negative.
-        // We collapse height down towards 0.
-        let collapse = max(0, -scrollOffset)
-        let height = headerMaxHeight - collapse
-        return max(headerMinHeight, min(headerMaxHeight, height))
-    }
+    // MARK: - Header
 
     @ViewBuilder
     private func headerImage(_ url: URL?) -> some View {
